@@ -1,0 +1,7 @@
+{
+  "name": "PlanningMastervincentV1.1",
+  "description": "Un outil professionnel de gestion de planning conçu pour gérer les horaires complexes, les absences et les congés avec un code couleur automatique et des mises en page prêtes pour l'impression.",
+  "requestFramePermissions": [
+    "microphone"
+  ]
+}

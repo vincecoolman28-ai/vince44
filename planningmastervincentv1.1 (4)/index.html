@@ -1,0 +1,131 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>PlanningMaster - Vincent V1.1</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              'shift-morning': '#06b6d4', 
+              'shift-evening': '#d946ef', 
+              'shift-mal': '#dc2626', 
+              'shift-conges': '#22c55e', 
+              'shift-repos': '#d97706', 
+              'header-red': '#ef4444',
+              'header-blue': '#3b82f6',
+              'header-green': '#10b981',
+            },
+            fontFamily: {
+              sans: ['Inter', 'system-ui', 'sans-serif'],
+            }
+          }
+        }
+      }
+    </script>
+    <style>
+      * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      @media print {
+        .no-print { display: none !important; }
+      }
+      .custom-scrollbar::-webkit-scrollbar {
+        width: 4px;
+      }
+      .custom-scrollbar::-webkit-scrollbar-track {
+        background: transparent;
+      }
+      .custom-scrollbar::-webkit-scrollbar-thumb {
+        background: rgba(0, 0, 0, 0.1);
+        border-radius: 10px;
+      }
+    </style>
+    
+    <script>
+      window.forcePrint = function(format = 'A4') {
+        const planningElement = document.getElementById('printable-content');
+        if (!planningElement) return;
+
+        const rows = planningElement.querySelectorAll('tbody tr').length;
+        const cols = planningElement.querySelectorAll('thead th').length;
+        
+        let scale = 1.0;
+        if (format === 'A4') {
+          scale = cols > 15 ? 0.65 : 0.8;
+          if (rows > 25) scale -= 0.1;
+        } else {
+          scale = cols > 15 ? 0.9 : 1.1;
+        }
+
+        const printWindow = window.open('', '_blank', 'width=1400,height=900');
+        const styles = Array.from(document.querySelectorAll('style'))
+          .map(s => s.outerHTML)
+          .join('');
+
+        const tailwindScript = '<script src="https://cdn.tailwindcss.com"><\/script>';
+
+        printWindow.document.write(`
+          <html>
+            <head>
+              <title>Planning - ${format}</title>
+              ${tailwindScript}
+              ${styles}
+              <style>
+                @page { size: ${format} landscape; margin: 0; }
+                html, body { margin: 0; padding: 0; background: white !important; width: 100%; height: 100%; overflow: hidden; }
+                #print-wrapper { transform: scale(${scale}); transform-origin: top left; width: ${100 / scale}%; padding: 20px; box-sizing: border-box; }
+                table { width: 100% !important; border-collapse: collapse !important; table-layout: fixed !important; border: 2px solid black !important; }
+                th, td { border: 1px solid #333 !important; padding: 4px 2px !important; font-size: 10pt !important; height: 30px !important; }
+                .no-print { display: none !important; }
+                * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+              </style>
+            <script type="importmap">
+{
+  "imports": {
+    "react": "https://esm.sh/react@^19.2.3",
+    "react-dom/": "https://esm.sh/react-dom@^19.2.3/",
+    "react/": "https://esm.sh/react@^19.2.3/",
+    "clsx": "https://esm.sh/clsx@^2.1.1",
+    "tailwind-merge": "https://esm.sh/tailwind-merge@^3.4.0",
+    "lucide-react": "https://esm.sh/lucide-react@^0.562.0",
+    "html-to-image": "https://esm.sh/html-to-image@^1.11.13",
+    "@google/genai": "https://esm.sh/@google/genai@^1.34.0",
+    "@supabase/supabase-js": "https://esm.sh/@supabase/supabase-js@^2.89.0",
+    "vite": "https://esm.sh/vite@^7.3.0",
+    "@vitejs/plugin-react": "https://esm.sh/@vitejs/plugin-react@^5.1.2"
+  }
+}
+</script>
+<link rel="stylesheet" href="/index.css">
+</head>
+            <body>
+              <div id="print-wrapper">
+                ${planningElement.innerHTML}
+              </div>
+              <script>
+                window.onload = function() {
+                  setTimeout(function() {
+                    window.print();
+                    window.onafterprint = function() { window.close(); };
+                  }, 1200);
+                };
+              <\/script>
+            <script type="module" src="/index.tsx"></script>
+</body>
+          </html>
+        `);
+        printWindow.document.close();
+      };
+    </script>
+  </head>
+  <body class="bg-slate-100 text-slate-900 antialiased">
+    <div id="root"></div>
+    <script type="module" src="./index.tsx"></script>
+  </body>
+</html>

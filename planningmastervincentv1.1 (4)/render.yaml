@@ -1,0 +1,12 @@
+
+services:
+  - type: static
+    name: planning-master-fathia
+    # On définit explicitement la racine comme le dossier actuel
+    # Si Render cherche encore 'src', videz le champ 'Root Directory' dans l'interface web de Render.
+    rootDir: .
+    buildCommand: npm install && npm run build
+    publishDir: dist
+    envVars:
+      - key: NODE_VERSION
+        value: 20
